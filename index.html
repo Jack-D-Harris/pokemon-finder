@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pokémon Team Builder</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800&display=swap');
+
+    :root {
+      --gold: #f5c842;
+      --gold-dark: #d4a017;
+      --bg: #a8d8e8;
+      --card: #ffffff;
+      --text: #2d2d2d;
+      --accent: #e53935;
+      --blue: #1565c0;
+      --shadow: 0 8px 32px rgba(0,0,0,0.13);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px;
+    }
+
+    h1 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 1.1rem;
+      color: var(--blue);
+      text-shadow: 3px 3px 0 var(--gold);
+      margin-bottom: 24px;
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      border: 4px solid var(--gold);
+      padding: 28px 32px;
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 520px;
+      margin-bottom: 24px;
+    }
+
+    .search-section {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .search-section label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.6rem;
+      color: var(--text);
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .search-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .search-row input {
+      padding: 8px 14px;
+      border: 2px solid #ccc;
+      border-radius: 6px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      width: 210px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-row input:focus { border-color: var(--gold-dark); }
+
+    .btn {
+      padding: 8px 18px;
+      background: var(--gold);
+      border: 2px solid var(--gold-dark);
+      border-radius: 6px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn:hover { background: var(--gold-dark); color: #fff; }
+    .btn:active { transform: scale(0.97); }
+
+    .pokemon-display {
+      text-align: center;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pokemon-display img {
+      image-rendering: pixelated;
+      width: 160px;
+      height: 160px;
+      object-fit: contain;
+    }
+
+    .pokemon-display audio {
+      margin: 12px 0 4px;
+      width: 280px;
+    }
+
+    .pokemon-name {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.7rem;
+      color: var(--blue);
+      margin-top: 8px;
+      text-transform: uppercase;
+    }
+
+    .moves-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 16px 0 20px;
+    }
+
+    .moves-grid select {
+      padding: 7px 10px;
+      border: 2px solid #ccc;
+      border-radius: 6px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.88rem;
+      cursor: pointer;
+      background: #fafafa;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .moves-grid select:focus { border-color: var(--gold-dark); }
+
+    .add-btn {
+      display: block;
+      margin: 0 auto;
+      padding: 10px 30px;
+      background: var(--card);
+      border: 2px solid #888;
+      border-radius: 6px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .add-btn:hover { background: #f0f0f0; }
+
+    .team-section {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .team-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border-radius: 16px;
+      border: 3px solid var(--gold);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .team-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #eee;
+      vertical-align: middle;
+    }
+
+    .team-table tr:last-child td { border-bottom: none; }
+
+    .team-table td:first-child {
+      width: 72px;
+      text-align: center;
+    }
+
+    .team-table img {
+      image-rendering: pixelated;
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+    }
+
+    .team-table ul {
+      list-style: disc;
+      padding-left: 20px;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .team-table ul li { padding: 2px 0; }
+
+    .error-msg {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-top: 10px;
+    }
+
+    .loading {
+      font-style: italic;
+      color: #888;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Pokémon<br>Team Builder</h1>
+
+<div class="card">
+  <div class="search-section">
+    <label>Name or ID</label>
+    <div class="search-row">
+      <input type="text" id="pokemonInput" placeholder="e.g. pikachu or 25" />
+      <button class="btn" id="findBtn">Find</button>
+    </div>
+    <div id="errorMsg" class="error-msg"></div>
+  </div>
+
+  <div class="pokemon-display" id="pokemonDisplay">
+    <!-- dynamically populated -->
+  </div>
+
+  <div class="moves-grid" id="movesGrid" style="display:none;">
+    <select id="move1"></select>
+    <select id="move2"></select>
+    <select id="move3"></select>
+    <select id="move4"></select>
+  </div>
+
+  <button class="add-btn" id="addBtn" style="display:none;">Add to Team</button>
+</div>
+
+<div class="team-section">
+  <table class="team-table" id="teamTable" style="display:none;">
+    <tbody id="teamBody"></tbody>
+  </table>
+</div>
+
+<script>
+  const cache = {};
+
+  const input = document.getElementById('pokemonInput');
+  const findBtn = document.getElementById('findBtn');
+  const display = document.getElementById('pokemonDisplay');
+  const movesGrid = document.getElementById('movesGrid');
+  const addBtn = document.getElementById('addBtn');
+  const teamTable = document.getElementById('teamTable');
+  const teamBody = document.getElementById('teamBody');
+  const errorMsg = document.getElementById('errorMsg');
+
+  let currentPokemon = null;
+
+  async function fetchPokemon(nameOrId) {
+    const key = nameOrId.toLowerCase().trim();
+    if (cache[key]) return cache[key];
+    const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${key}`);
+    if (!res.ok) throw new Error('Pokémon not found');
+    const data = await res.json();
+    cache[key] = data;
+    return data;
+  }
+
+  function populateMoves(moves) {
+    const selects = ['move1','move2','move3','move4'].map(id => document.getElementById(id));
+    selects.forEach(sel => {
+      sel.innerHTML = '';
+      moves.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.move.name;
+        opt.textContent = m.move.name;
+        sel.appendChild(opt);
+      });
+      // offset each select slightly
+    });
+    // Set different default selections so they're not all the same
+    if (moves.length > 1) selects[1].selectedIndex = Math.min(1, moves.length - 1);
+    if (moves.length > 2) selects[2].selectedIndex = Math.min(2, moves.length - 1);
+    if (moves.length > 3) selects[3].selectedIndex = Math.min(3, moves.length - 1);
+  }
+
+  async function handleFind() {
+    const val = input.value.trim();
+    if (!val) return;
+    errorMsg.textContent = '';
+    display.innerHTML = '<span class="loading">Loading...</span>';
+    movesGrid.style.display = 'none';
+    addBtn.style.display = 'none';
+
+    try {
+      const data = await fetchPokemon(val);
+      currentPokemon = data;
+
+      const sprite = data.sprites?.front_default || '';
+      const cry = data.cries?.latest || data.cries?.legacy || '';
+      const name = data.name;
+
+      display.innerHTML = `
+        ${sprite ? `<img src="${sprite}" alt="${name}" />` : ''}
+        <audio controls src="${cry}"></audio>
+        <div class="pokemon-name">${name}</div>
+      `;
+
+      populateMoves(data.moves);
+      movesGrid.style.display = 'grid';
+      addBtn.style.display = 'block';
+    } catch (e) {
+      display.innerHTML = '';
+      errorMsg.textContent = 'Pokémon not found. Try a different name or ID.';
+    }
+  }
+
+  findBtn.addEventListener('click', handleFind);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') handleFind(); });
+
+  addBtn.addEventListener('click', () => {
+    if (!currentPokemon) return;
+
+    const sprite = currentPokemon.sprites?.front_default || '';
+    const selectedMoves = ['move1','move2','move3','move4']
+      .map(id => document.getElementById(id).value)
+      .filter(Boolean);
+
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${sprite ? `<img src="${sprite}" alt="${currentPokemon.name}" />` : ''}</td>
+      <td>
+        <ul>
+          ${selectedMoves.map(m => `<li>${m}</li>`).join('')}
+        </ul>
+      </td>
+    `;
+    teamBody.appendChild(row);
+    teamTable.style.display = 'table';
+  });
+</script>
+</body>
+</html>
